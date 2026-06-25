@@ -3,9 +3,11 @@ import { ClientProxy, RpcException } from '@nestjs/microservices';
 import { catchError } from 'rxjs';
 import { NATS_SERVICE } from 'src/config';
 import { AuthGuard } from './auth.guard';
+import { Token } from './decorators/token.decorator';
+import { User } from './decorators/user.decorator';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
-import { User } from './decorators/user.decorator';
+import { User as IUser } from './entities/auth.entity';
 
 @Controller('auth')
 export class AuthController {
@@ -33,7 +35,9 @@ export class AuthController {
 
   @UseGuards(AuthGuard)
   @Get('verify')
-  verify(@User() user: { token: string }) {
-    return '...verify';
+  verify(@User() user: IUser, @Token() token: string) {
+    return {
+      user, token
+    };
   }
 }
